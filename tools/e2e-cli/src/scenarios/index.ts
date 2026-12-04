@@ -3,6 +3,7 @@ import { auditSignaturesScenario } from './audit-signatures';
 import { installMultipleDepsScenario } from './install-multiple-deps';
 import { metadataScenario } from './metadata';
 import { minimumReleaseAgeScenario } from './minimum-release-age';
+import { registrySigningScenario } from './registry-signing';
 import { reservedNamesScenario } from './reserved-names';
 import { searchScenario } from './search';
 import { tarballDisconnectScenario } from './tarball-disconnect';
@@ -19,6 +20,7 @@ export const allScenarios: TestDefinition[] = [
   tarballDisconnectScenario,
   reservedNamesScenario,
   auditSignaturesScenario,
+  registrySigningScenario,
 ];
 
 export {
@@ -31,4 +33,5 @@ export {
   tarballDisconnectScenario,
   reservedNamesScenario,
   auditSignaturesScenario,
+  registrySigningScenario,
 };

@@ -4,6 +4,7 @@ import {
   installMultipleDepsScenario,
   metadataScenario,
   minimumReleaseAgeScenario,
+  registrySigningScenario,
   reservedNamesScenario,
   searchScenario,
   tarballsScenario,
@@ -62,5 +63,6 @@ export {
   uplinkFailureScenario,
   reservedNamesScenario,
   auditSignaturesScenario,
+  registrySigningScenario,
   allScenarios,
 };
