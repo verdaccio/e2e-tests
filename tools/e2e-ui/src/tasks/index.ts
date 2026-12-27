@@ -6,3 +6,5 @@ export type {
   UnpublishPackageInput,
   UnpublishPackageResult,
 } from './publish';
+export { startOriginProxy, stopOriginProxies } from './origin-proxy';
+export type { OriginProxyInput, OriginProxyResult } from './origin-proxy';

@@ -27,6 +27,7 @@ jobs:
           - source: npm
             version: 'next-9'
             verdaccio: 'next-9'
+            public_origin: 'true'
           # Docker image tags differ from npm dist-tags: the 7.x/9.x lines
           # publish line tags (`7.x-next`, `nightly-master`), not `next-*`.
           - source: docker
@@ -86,6 +87,7 @@ jobs:
         run: pnpm test:ui
         env:
           VERDACCIO_URL: http://localhost:4873
+          CYPRESS_PUBLIC_ORIGIN_UI: ${{ matrix.public_origin || 'false' }}
       - name: Stop containers
         if: always() && matrix.source == 'docker'
         run: docker compose -f ./docker/docker-e2e-ui/docker-compose.yaml down

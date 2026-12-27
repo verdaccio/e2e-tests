@@ -52,15 +52,17 @@ homeTests(config);
 
 ## Available suites
 
-| Export            | Covers                                                                                                                                              |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `homeTests`       | Empty-registry landing page, help card, 404                                                                                                         |
-| `signinTests`     | Login dialog, greeting, logout                                                                                                                      |
-| `layoutTests`     | `/-/static/ui-options.js` health, header chrome, footer                                                                                             |
-| `searchTests`     | Search input, query fires, empty state, clear                                                                                                       |
-| `settingsTests`   | Settings dialog, language picker, language switch                                                                                                   |
-| `publishTests`    | Publishes via `cy.task`, asserts readme / sidebar / tabs                                                                                            |
-| `provenanceTests` | "Provenance" sidebar chip + dialog for versions carrying `dist.attestations` / `dist.signatures` (9.x, behind `features.provenance.sidebarSection`) |
+| Export                      | Covers                                                                                                                                              |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `homeTests`                 | Empty-registry landing page, help card, 404                                                                                                         |
+| `signinTests`               | Login dialog, greeting, logout                                                                                                                      |
+| `layoutTests`               | `/-/static/ui-options.js` health, header chrome, footer                                                                                             |
+| `searchTests`               | Search input, query fires, empty state, clear                                                                                                       |
+| `settingsTests`             | Settings dialog, language picker, language switch                                                                                                   |
+| `publishTests`              | Publishes via `cy.task`, asserts readme / sidebar / tabs                                                                                            |
+| `provenanceTests`           | "Provenance" sidebar chip + dialog for versions carrying `dist.attestations` / `dist.signatures` (9.x, behind `features.provenance.sidebarSection`) |
+| `publicOriginTests`         | Requests stay on the origin of the page behind a proxy (behind `features.publicOrigin.rewrittenHost`)                                               |
+| `prefixedPublicOriginTests` | The same under `url_prefix` and with `VERDACCIO_PUBLIC_URL`; needs a server fixture                                                                 |
 
 ## Configuration
 
@@ -92,6 +94,39 @@ The consumer owns the server fixture so it tests its own Verdaccio build and
 middleware plugin. The shared suite publishes a scoped package, checks the
 prefixed package list, detail URL, sidebar, README, and ping, then cleans up the
 publish directory and stops the fixture. Normal `testIds` overrides apply.
+
+### Public origin suites
+
+Behind a proxy, the address the browser uses and the one the registry sees can
+differ. These suites check that the web UI only makes requests to the origin that
+served the page: page assets, package list, detail page (navigation, direct link
+and reload), login, search and tarball download. The other suites open the
+registry directly, so they cannot notice a mix-up.
+
+`publicOriginTests(config)` needs no fixture. It starts its own proxies in front
+of `registryUrl` and also covers the sign-up and change password forms when those
+features are enabled, and one registry reached through several hosts.
+`registerAllTests` includes it.
+
+`prefixedPublicOriginTests(config)` repeats the checks under `url_prefix` and with
+a `VERDACCIO_PUBLIC_URL` that has a path. Register it explicitly: it uses the
+[prefixed routing fixture](#prefixed-routing-fixture), with two additions for
+`features.publicOrigin.publicUrlPath`:
+
+- `startRoutingRegistry` receives `{ urlPrefix }`. With `null` it must start the
+  registry without `url_prefix`.
+- The registry must run inside the Cypress process, where the `setPublicUrl` task
+  sets the variable.
+
+All of them are disabled by default because released builds fail them. Enable
+them on builds with verdaccio/verdaccio#6606:
+
+```ts
+createRegistryConfig({
+  registryUrl,
+  features: { publicOrigin: { rewrittenHost: true, prefixed: true, publicUrlPath: true } },
+});
+```
 
 ### Registry options
 
