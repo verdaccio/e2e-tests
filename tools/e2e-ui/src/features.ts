@@ -284,6 +284,28 @@ export interface Features {
      */
     sidebarSection: boolean;
   };
+  /**
+   * The web UI must request everything from the origin that served the page,
+   * whatever address the server derives for itself. Released UIs use the
+   * server's address (verdaccio/verdaccio#4795, fixed in #6606 for 9.x), so
+   * these default to `false` as probes. 6.x needs the fix in
+   * `@verdaccio/middleware`, `@verdaccio/url` and `@verdaccio/ui-theme`.
+   */
+  publicOrigin: {
+    /**
+     * Whether to run `publicOriginTests`: a rewritten `Host` header, another
+     * protocol, and several hosts for one registry.
+     */
+    rewrittenHost: boolean;
+    /** Whether to run the `url_prefix` part of `prefixedPublicOriginTests`. */
+    prefixed: boolean;
+    /**
+     * Whether to run the `VERDACCIO_PUBLIC_URL` part of
+     * `prefixedPublicOriginTests`: a public URL with a path, with and without
+     * a trailing slash. The fixture must support `{ urlPrefix: null }`.
+     */
+    publicUrlPath: boolean;
+  };
   changePassword: {
     /**
      * Whether to run the happy-path test (submit valid change,
@@ -388,6 +410,11 @@ export const DEFAULT_FEATURES: Features = {
   provenance: {
     sidebarSection: false,
   },
+  publicOrigin: {
+    rewrittenHost: false,
+    prefixed: false,
+    publicUrlPath: false,
+  },
   changePassword: {
     happyPath: true,
     validation: true,
@@ -416,6 +443,7 @@ export function mergeFeatures(defaults: Features, overrides?: DeepPartial<Featur
     signup: { ...defaults.signup, ...overrides.signup },
     homeDetailUx: { ...defaults.homeDetailUx, ...overrides.homeDetailUx },
     provenance: { ...defaults.provenance, ...overrides.provenance },
+    publicOrigin: { ...defaults.publicOrigin, ...overrides.publicOrigin },
     changePassword: { ...defaults.changePassword, ...overrides.changePassword },
   };
 }

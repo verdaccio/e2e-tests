@@ -14,3 +14,4 @@ export { sessionTests } from './session';
 export { homeDetailUxTests } from './home-detail-ux';
 export { provenanceTests } from './provenance';
 export { prefixedRoutingTests } from './prefixed-routing';
+export { publicOriginTests, prefixedPublicOriginTests } from './public-origin';

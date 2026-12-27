@@ -4,7 +4,17 @@ import { defineConfig } from 'vite';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-const external = [/^node:/, 'cypress', 'child_process', 'path', 'fs', 'fs/promises', 'os', 'url'];
+const external = [
+  /^node:/,
+  'cypress',
+  'child_process',
+  'path',
+  'fs',
+  'fs/promises',
+  'os',
+  'url',
+  'http',
+];
 
 export default defineConfig({
   build: {

@@ -2,12 +2,16 @@ import { appendFileSync } from 'fs';
 
 import { DEFAULT_FEATURES, mergeFeatures } from './features';
 import {
+  OriginProxyInput,
+  OriginProxyResult,
   PublishPackageResult,
   PublishPackageTaskInput,
   UnpublishPackageInput,
   UnpublishPackageResult,
   cleanupPublished,
   publishPackage,
+  startOriginProxy,
+  stopOriginProxies,
   unpublishPackage,
 } from './tasks';
 import { DEFAULT_SELECTORS, DEFAULT_TEST_IDS, mergeSelectors, mergeTestIds } from './testIds';
@@ -22,6 +26,7 @@ import {
   layoutTests,
   manifestRenderingTests,
   provenanceTests,
+  publicOriginTests,
   publishTests,
   searchTests,
   sessionTests,
@@ -33,6 +38,8 @@ import { RegistryConfig, RegistryTaskResult, VerdaccioUiOptions } from './types'
 
 export type { RegistryConfig, RegistryTaskResult, VerdaccioUiOptions } from './types';
 export type {
+  OriginProxyInput,
+  OriginProxyResult,
   PublishPackageInput,
   PublishPackageTaskInput,
   PublishPackageResult,
@@ -61,6 +68,8 @@ export {
   homeDetailUxTests,
   provenanceTests,
   prefixedRoutingTests,
+  publicOriginTests,
+  prefixedPublicOriginTests,
 } from './tests';
 
 /**
@@ -202,6 +211,29 @@ export function setupVerdaccioTasks(on: Cypress.PluginEvents, options: Verdaccio
           : { ...input, registryUrl: input.registryUrl ?? config.registryUrl };
       return unpublishPackage(normalized);
     },
+    /**
+     * Start a reverse proxy that hides the browser's address from the
+     * registry. Returns the URL to visit and the origin the server derives.
+     *
+     *   cy.task('startOriginProxy', { name: 'rewritten-host' });
+     */
+    async startOriginProxy(input: OriginProxyInput): Promise<OriginProxyResult> {
+      return startOriginProxy({ ...input, target: input.target ?? config.registryUrl });
+    },
+    /** Stop every proxy started by `startOriginProxy`. */
+    async stopOriginProxies(): Promise<null> {
+      await stopOriginProxies();
+      return null;
+    },
+    /**
+     * Set `VERDACCIO_PUBLIC_URL` for registries that run inside the Cypress
+     * process, such as the `startRoutingRegistry` fixture; `null` removes it.
+     */
+    setPublicUrl(url: string | null): null {
+      if (url === null) delete process.env.VERDACCIO_PUBLIC_URL;
+      else process.env.VERDACCIO_PUBLIC_URL = url;
+      return null;
+    },
   });
 }
 
@@ -236,5 +268,6 @@ export function registerAllTests(config: RegistryConfig): void {
   signupTests(config);
   homeDetailUxTests(config);
   provenanceTests(config);
+  publicOriginTests(config);
   changePasswordTests(config);
 }

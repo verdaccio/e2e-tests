@@ -166,7 +166,7 @@ export function searchTests(config: RegistryConfig) {
  * data-testid values across versions, so we try a few in order before
  * falling back to a generic role/type selector.
  */
-function getSearchInput() {
+export function getSearchInput() {
   return cy.get(
     [
       '[data-testid="search-input"]',

@@ -1,5 +1,7 @@
 import type { Features } from './features';
 import type {
+  OriginProxyInput,
+  OriginProxyResult,
   PublishPackageResult,
   PublishPackageTaskInput,
   UnpublishPackageInput,
@@ -143,6 +145,38 @@ declare global {
             }),
         options?: Partial<Loggable & Timeoutable>
       ): Chainable<UnpublishPackageResult>;
+
+      /**
+       * Start a reverse proxy in front of a registry that changes the address
+       * the server sees. Starting the same `name` again reuses its port.
+       *
+       * @example
+       *   cy.task('startOriginProxy', { name: 'rewritten-host' }).then(({ url }) => {
+       *     cy.visit(url);
+       *   });
+       */
+      task(
+        event: 'startOriginProxy',
+        arg: OriginProxyInput,
+        options?: Partial<Loggable & Timeoutable>
+      ): Chainable<OriginProxyResult>;
+
+      /** Stop every proxy started by `startOriginProxy`. */
+      task(
+        event: 'stopOriginProxies',
+        arg?: unknown,
+        options?: Partial<Loggable & Timeoutable>
+      ): Chainable<null>;
+
+      /**
+       * Set `VERDACCIO_PUBLIC_URL` in the Cypress process, for registries that
+       * run inside it. `null` removes it.
+       */
+      task(
+        event: 'setPublicUrl',
+        arg: string | null,
+        options?: Partial<Loggable & Timeoutable>
+      ): Chainable<null>;
 
       /**
        * Read back the registry URL and port that were passed to
