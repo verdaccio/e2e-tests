@@ -43,7 +43,7 @@ jobs:
         run: pnpm build
       - name: create versions
         id: changesets
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a
         with:
           # v2 renamed every input (version -> version-script, commit ->
           # commit-message, title -> pr-title, createGithubReleases ->
@@ -81,7 +81,7 @@ jobs:
       - name: build packages
         run: pnpm build
       - name: publish
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a
         with:
           github-token: ${{ secrets.CHANGESET_RELEASE_TOKEN }}
           publish-script: pnpm ci:publish
